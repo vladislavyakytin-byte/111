@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Солнечная система</title>
+  <style>
+    body { background: #000; margin: 0; overflow: hidden; }
+    canvas { display: block; margin: 0 auto; background: #111; }
+  </style>
+</head>
+<body>
+<canvas id="solarSystem"></canvas>
+<script>
+const canvas = document.getElementById('solarSystem');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize, false);
+resize();
+
+const cx = () => canvas.width / 2;
+const cy = () => canvas.height / 2;
+
+const planets = [
+  // name,        orbitRadius, size, color, speed, orbit inclination
+  { name: "Меркурий", r: 60, size: 4, color: "#a7a7a7", speed: 0.02, angle: Math.random() * Math.PI * 2 },
+  { name: "Венера",   r: 90, size: 8, color: "#f5e7b2", speed: 0.015, angle: Math.random() * Math.PI * 2 },
+  { name: "Земля",    r: 120, size: 9, color: "#5ea2ef", speed: 0.012, angle: Math.random() * Math.PI * 2 },
+  { name: "Марс",     r: 150, size: 7, color: "#e0784e", speed: 0.010, angle: Math.random() * Math.PI * 2 },
+  { name: "Юпитер",   r: 200, size: 16, color: "#e6c07b", speed: 0.008, angle: Math.random() * Math.PI * 2 },
+  { name: "Сатурн",   r: 250, size: 14, color: "#eace8c", speed: 0.006, angle: Math.random() * Math.PI * 2 },
+  { name: "Уран",     r: 300, size: 11, color: "#aee9f5", speed: 0.004, angle: Math.random() * Math.PI * 2 },
+  { name: "Нептун",   r: 340, size: 11, color: "#4976fe", speed: 0.003, angle: Math.random() * Math.PI * 2 }
+];
+
+function drawOrbit(planet) {
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,255,255,0.1)";
+  ctx.beginPath();
+  ctx.arc(cx(), cy(), planet.r, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawPlanet(planet) {
+  const x = cx() + planet.r * Math.cos(planet.angle);
+  const y = cy() + planet.r * Math.sin(planet.angle);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, planet.size, 0, Math.PI * 2);
+  ctx.fillStyle = planet.color;
+  ctx.shadowColor = planet.color;
+  ctx.shadowBlur = 10;
+  ctx.fill();
+  ctx.restore();
+
+  // Название планеты (не для Меркурия, чтобы не захламлять)
+  if (planet.r > 90) {
+    ctx.save();
+    ctx.fillStyle = "#fff";
+    ctx.font = "12px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(planet.name, x, y - planet.size - 10);
+    ctx.restore();
+  }
+}
+
+function drawSun() {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx(), cy(), 28, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffe066";
+  ctx.shadowColor = "#ffe066";
+  ctx.shadowBlur = 60;
+  ctx.fill();
+  ctx.restore();
+}
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Рисуем орбиты
+  for (const planet of planets) drawOrbit(planet);
+
+  // Рисуем Солнце
+  drawSun();
+
+  // Рисуем планеты
+  for (const planet of planets) {
+    drawPlanet(planet);
+    planet.angle += planet.speed; // Обновляем угол для движения
+  }
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+</body>
+</html>
